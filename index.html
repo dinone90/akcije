@@ -1,0 +1,48 @@
+<!doctype html><html lang="hr"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Akcije Osijek</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef2f4,#0f1b22);--card:light-dark(#fff,#182a34);--ink:light-dark(#10232e,#e8f0f3);--tag:#ffd23f}
+body{margin:0 auto;max-width:720px;padding:16px;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,sans-serif}
+h1{font-size:2.2rem;margin:0;font-stretch:condensed}
+input,select,button{font:inherit;color:inherit;background:var(--card);border:1px solid #8886;border-radius:8px;padding:10px}
+input{width:100%;box-sizing:border-box;margin:12px 0 8px}
+nav{display:flex;gap:8px;flex-wrap:wrap}[aria-pressed=true]{background:var(--tag);color:#10232e}
+li{display:flex;gap:12px;align-items:center;background:var(--card);padding:12px;margin:8px 0;border-radius:8px}
+ul{list-style:none;padding:0}li div{flex:1;min-width:0;overflow-wrap:anywhere}small{display:block;opacity:.7}
+b{background:var(--tag);color:#10232e;padding:6px 10px;font-size:1.25rem;white-space:nowrap;border-radius:4px}
+a{color:inherit}
+</style>
+<h1>Akcije Osijek</h1><small id="when">Učitavam…</small>
+<input id="q" type="search" placeholder="Traži, npr. kava" aria-label="Traži proizvod">
+<nav id="chips"></nav>
+<p><select id="sort" aria-label="Poredak"><option value="d">Najveći popust</option><option value="s">Najniža cijena</option></select>
+<button id="mine" aria-pressed="false">Moj popis</button></p>
+<ul id="list"></ul><button id="more">Prikaži još</button>
+<p>Letci: <a href="https://konzum.hr">Konzum</a>, <a href="https://lidl.hr">Lidl</a>, <a href="https://kaufland.hr">Kaufland</a>, <a href="https://spar.hr">Spar</a>, <a href="https://plodine.hr">Plodine</a>, <a href="https://eurospin.hr">Eurospin</a></p>
+<small>Izvor: službeni cjenici trgovaca, obrada <a href="https://cijene.dev">cijene.dev</a>. Cijenu provjerite u trgovini.</small>
+<script>
+const $=id=>document.getElementById(id), eur=v=>v.toFixed(2).replace('.',',')+' €';
+const esc=t=>String(t).replace(/[&<>"]/g,m=>'&#'+m.charCodeAt(0)+';');
+const plain=t=>t.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/đ/g,'d');
+let items=[],chain='',limit=50,saved=new Set();
+try{saved=new Set(JSON.parse(localStorage.popis||'[]'))}catch{}
+const key=i=>i.c+'|'+i.n;
+function draw(){
+  const words=plain($('q').value).split(/\s+/), only=$('mine').ariaPressed==='true', s=$('sort').value;
+  const found=items.filter(i=>(!chain||i.c===chain)&&(!only||saved.has(key(i)))&&words.every(w=>plain(i.n+' '+i.b).includes(w)))
+    .sort((a,b)=>s==='d'?b.d-a.d:a.s-b.s);
+  $('list').innerHTML=found.slice(0,limit).map(i=>`<li><b>${eur(i.s)}</b><div>${esc(i.n)}<small>${i.c.toUpperCase()} ${esc(i.q)} ${i.o?'prije '+eur(i.o)+', −'+i.d+' %':'akcija'} (trgovina: ${i.st})</small></div><button data-k="${esc(key(i))}" aria-label="Spremi na popis">${saved.has(key(i))?'★':'☆'}</button></li>`).join('')||'<li>Nema rezultata. Promijenite pretragu ili trgovinu.</li>';
+  $('more').hidden=found.length<=limit;
+}
+$('q').oninput=$('sort').onchange=()=>{limit=50;draw()};
+$('more').onclick=()=>{limit+=50;draw()};
+$('mine').onclick=e=>{e.target.ariaPressed=e.target.ariaPressed!=='true';draw()};
+$('list').onclick=e=>{const k=e.target.dataset.k;if(!k)return;saved.delete(k)||saved.add(k);try{localStorage.popis=JSON.stringify([...saved])}catch{}draw()};
+fetch('data.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{
+  items=d.items;$('when').textContent='Cjenici od '+d.date.split('-').reverse().join('.')+'.';
+  for(const c of ['',...Object.keys(d.chains)]){const b=document.createElement('button');b.textContent=c?c.toUpperCase():'Sve';b.ariaPressed=!c;
+    b.onclick=()=>{chain=c;limit=50;for(const x of $('chips').children)x.ariaPressed=x===b;draw()};$('chips').append(b)}
+  draw();
+}).catch(()=>$('when').textContent='Podaci nisu učitani. Prvo pokrenite ažuriranje (vidi upute).');
+</script></html>
