@@ -32,7 +32,7 @@ function draw(){
   const words=plain($('q').value).split(/\s+/), only=$('mine').ariaPressed==='true', s=$('sort').value;
   const found=items.filter(i=>(!chain||i.c===chain)&&(!only||saved.has(key(i)))&&words.every(w=>plain(i.n+' '+i.b).includes(w)))
     .sort((a,b)=>s==='d'?b.d-a.d:a.s-b.s);
-  $('list').innerHTML=found.slice(0,limit).map(i=>`<li><span class="logo"><img src="https://www.${i.c}.hr/favicon.ico" width="24" height="24" alt="" onerror="this.remove()"></span>
+  $('list').innerHTML=found.slice(0,limit).map(i=>`<li><span class="logo"><img src="logo/${i.c}.png" width="24" height="24" alt="" onerror="this.remove()"></span>
 <b>${eur(i.s)}</b><div>${esc(i.n)}<small>${i.c.toUpperCase()} ${esc(i.q)} ${i.o?'prije '+eur(i.o)+', −'+i.d+' %':'akcija'} (trgovina: ${i.st})</small></div><button data-k="${esc(key(i))}" aria-label="Spremi na popis">${saved.has(key(i))?'★':'☆'}</button></li>`).join('')||'<li>Nema rezultata. Promijenite pretragu ili trgovinu.</li>';
   $('more').hidden=found.length<=limit;
 }
