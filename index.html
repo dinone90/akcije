@@ -32,7 +32,8 @@ function draw(){
   const words=plain($('q').value).split(/\s+/), only=$('mine').ariaPressed==='true', s=$('sort').value;
   const found=items.filter(i=>(!chain||i.c===chain)&&(!only||saved.has(key(i)))&&words.every(w=>plain(i.n+' '+i.b).includes(w)))
     .sort((a,b)=>s==='d'?b.d-a.d:a.s-b.s);
-  $('list').innerHTML=found.slice(0,limit).map(i=>`<li><b>${eur(i.s)}</b><div>${esc(i.n)}<small>${i.c.toUpperCase()} ${esc(i.q)} ${i.o?'prije '+eur(i.o)+', −'+i.d+' %':'akcija'} (trgovina: ${i.st})</small></div><button data-k="${esc(key(i))}" aria-label="Spremi na popis">${saved.has(key(i))?'★':'☆'}</button></li>`).join('')||'<li>Nema rezultata. Promijenite pretragu ili trgovinu.</li>';
+  $('list').innerHTML=found.slice(0,limit).map(i=>`<li><img src=" https://www.${ic}.hr/favicon.ico" width="24" height="24" alt="" onerror="this.remove()"><b>${eur(is)</b><div>
+${esc(i.n)}<small>${i.c.toUpperCase()} ${esc(i.q)} ${i.o?'prije '+eur(i.o)+', −'+i.d+' %':'akcija'} (trgovina: ${i.st})</small></div><button data-k="${esc(key(i))}" aria-label="Spremi na popis">${saved.has(key(i))?'★':'☆'}</button></li>`).join('')||'<li>Nema rezultata. Promijenite pretragu ili trgovinu.</li>';
   $('more').hidden=found.length<=limit;
 }
 $('q').oninput=$('sort').onchange=()=>{limit=50;draw()};
