@@ -1,7 +1,7 @@
 """Skida najnoviju dnevnu arhivu cjenika i sprema akcije za Osijek u data.json."""
 import csv, io, json, sys, zipfile, datetime as dt, urllib.request
 from zoneinfo import ZoneInfo
-CHAINS = ["konzum","lidl","kaufland","spar","plodine","eurospin","studenac","ktc","ntl","boso"]
+CHAINS = ["konzum","lidl","kaufland","spar","plodine","eurospin","studenac","ktc","ntl","boso","dm","bipa"]
 
 def num(v):
     try: return float(v)
