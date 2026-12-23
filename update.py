@@ -28,7 +28,7 @@ def build(day, src):
         for c in CHAINS:
             if f"{c}/prices.csv" not in names: continue
             stores = {s["store_id"] for s in rows(f"{c}/stores.csv")
-                      if s["city"].strip().casefold() == "osijek"}
+                      if c == "dm" or s["city"].strip().casefold() == "osijek"}
             if not stores: continue
             products = {p["product_id"]: p for p in rows(f"{c}/products.csv")}
             best = {}
