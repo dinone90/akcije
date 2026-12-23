@@ -1,6 +1,6 @@
 """Skida najnoviju dnevnu arhivu cjenika i sprema akcije za Osijek u data.json."""
 import csv, io, json, sys, zipfile, datetime as dt, urllib.request
-
+from zoneinfo import ZoneInfo
 CHAINS = ["konzum","lidl","kaufland","spar","plodine","eurospin","studenac","ktc","ntl","boso"]
 
 def num(v):
@@ -49,7 +49,7 @@ def build(day, src):
                               "d": round((1 - sale / ref) * 100) if ref > sale else 0,
                               "st": len(seen)})
             chains[c] = len(best)
-    return {"date": day, "chains": chains, "items": items}
+    return {"date": day, "chains": chains, "items": items, "updated":dt.datetime.now(ZoneInfo("Europe/Zagreb")).strftime("%d.%m.%Y. u %H:%M")}
 
 if __name__ == "__main__":
     data = build(*download())
