@@ -10,7 +10,7 @@ jobs:
     environment: {name: github-pages}
     steps:
       - uses: actions/checkout@v4
-      - run: python3 update.py && mkdir site && cp index.html data.json site/
+      - run: python3 update.py && mkdir site && cp -r index.html data.json logo site/
       - uses: actions/upload-pages-artifact@v3
         with: {path: site}
       - uses: actions/deploy-pages@v4
