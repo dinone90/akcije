@@ -1,7 +1,7 @@
 """Skida najnoviju dnevnu arhivu cjenika i sprema akcije za Osijek u data.json."""
 import csv, io, json, sys, zipfile, datetime as dt, urllib.request
 
-CHAINS = ["konzum","lidl","kaufland","spar","plodine","eurospin","studenac","ktc","ntl","boso","dm"]
+CHAINS = ["konzum","lidl","kaufland","spar","plodine","eurospin","studenac","ktc","ntl","boso"]
 
 def num(v):
     try: return float(v)
@@ -28,7 +28,7 @@ def build(day, src):
         for c in CHAINS:
             if f"{c}/prices.csv" not in names: continue
             stores = {s["store_id"] for s in rows(f"{c}/stores.csv")
-                      if c == "dm" or s["city"].strip().casefold() == "osijek"}
+                      if s["city"].strip().casefold() == "osijek"}
             if not stores: continue
             products = {p["product_id"]: p for p in rows(f"{c}/products.csv")}
             best = {}
