@@ -40,7 +40,7 @@ $('more').onclick=()=>{limit+=50;draw()};
 $('mine').onclick=e=>{e.target.ariaPressed=e.target.ariaPressed!=='true';draw()};
 $('list').onclick=e=>{const k=e.target.dataset.k;if(!k)return;saved.delete(k)||saved.add(k);try{localStorage.popis=JSON.stringify([...saved])}catch{}draw()};
 fetch('data.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{
-  items=d.items;$('when').textContent='Cjenici od '+d.date.split('-').reverse().join('.')+'.';
+  items=d.items;$('when').textContent='Cjenici od '+d.date.split('-').reverse().join('.')+'. Ažurirano '+(d.updated||'?'); 
   for(const c of ['',...Object.keys(d.chains)]){const b=document.createElement('button');b.textContent=c?c.toUpperCase():'Sve';b.ariaPressed=!c;
     b.onclick=()=>{chain=c;limit=50;for(const x of $('chips').children)x.ariaPressed=x===b;draw()};$('chips').append(b)}
   draw();
