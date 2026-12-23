@@ -1,49 +1,83 @@
 <!doctype html><html lang="hr"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Akcije Osijek</title>
+<title>Akcije Osijek</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#eef2f4,#0f1b22);--card:light-dark(#fff,#182a34);--ink:light-dark(#10232e,#e8f0f3);--tag:#ffd23f}
-body{margin:0 auto;max-width:720px;padding:16px;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,sans-serif}
-h1{font-size:2.2rem;margin:0;font-stretch:condensed}
-input,select,button{font:inherit;color:inherit;background:var(--card);border:1px solid #8886;border-radius:8px;padding:10px}
-input{width:100%;box-sizing:border-box;margin:12px 0 8px}
-nav{display:flex;gap:8px;flex-wrap:wrap}[aria-pressed=true]{background:var(--tag);color:#10232e}
-li{display:flex;gap:12px;align-items:center;background:var(--card);padding:12px;margin:8px 0;border-radius:8px}
-ul{list-style:none;padding:0}li div{flex:1;min-width:0;overflow-wrap:anywhere}small{display:block;opacity:.7}
-b{background:var(--tag);color:#10232e;padding:6px 10px;font-size:1.25rem;white-space:nowrap;border-radius:4px}
-a{color:inherit}
+:root{color-scheme:light dark;--bg:light-dark(#eef2f4,#0f1b22);--card:light-dark(#fff,#182a34);--ink:light-dark(#10232e,#e8f0f3)}
+body{margin:0 auto;max-width:760px;padding:14px;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,sans-serif}
+h1{margin:0;font-size:2.2rem}
+input,select,button{font:inherit;color:inherit;background:var(--card);border:1px solid #8886;border-radius:8px;padding:8px 10px}
+#q{width:100%;box-sizing:border-box;margin:10px 0}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}[aria-pressed=true]{background:#ffd23f;color:#10232e}
+ul{list-style:none;padding:0}li{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--card);padding:10px;margin:6px 0;border-radius:8px}
+.logo{flex:0 0 28px;height:28px}.logo img{width:28px;height:28px;object-fit:contain}
+b{flex:0 0 5.2em;text-align:right;font-size:1.15rem}
+.t{flex:1;min-width:0;overflow-wrap:anywhere;cursor:pointer}small{display:block;opacity:.75}
+.x{flex-basis:100%}mark{background:#ffd23f;border-radius:4px;padding:0 5px}svg{display:block;color:#d8572a}
 </style>
 <h1>Akcije Osijek</h1><small id="when">Učitavam…</small>
 <input id="q" type="search" placeholder="Traži, npr. kava" aria-label="Traži proizvod">
-<nav id="chips"></nav>
-<p><select id="sort" aria-label="Poredak"><option value="d">Najveći popust</option><option value="s">Najniža cijena</option></select>
-<button id="mine" aria-pressed="false">Moj popis</button></p>
-<ul id="list"></ul><button id="more">Prikaži još</button>
-<p>Letci: <a href="https://konzum.hr">Konzum</a>, <a href="https://lidl.hr">Lidl</a>, <a href="https://kaufland.hr">Kaufland</a>, <a href="https://spar.hr">Spar</a>, <a href="https://plodine.hr">Plodine</a>, <a href="https://eurospin.hr">Eurospin</a></p>
-<small>Izvor: službeni cjenici trgovaca, obrada <a href="https://cijene.dev">cijene.dev</a>. Cijenu provjerite u trgovini.</small>
+<nav id="chips"></nav><nav id="cats"></nav>
+<nav><select id="sort" aria-label="Poredak"><option value="d">Najveći popust</option><option value="s">Najniža cijena</option></select>
+<button id="fresh" aria-pressed="false">Novo danas</button><button id="mine" aria-pressed="false">Moj popis</button></nav>
+<div id="sum" hidden></div><ul id="list"></ul><button id="more">Prikaži još</button>
+<small>Izvor: cjenici trgovaca, obrada <a href="https://cijene.dev">cijene.dev</a>. Cijenu provjerite u trgovini.</small>
 <script>
-const $=id=>document.getElementById(id), eur=v=>v.toFixed(2).replace('.',',')+' €';
+const $=id=>document.getElementById(id), eur=v=>v.toFixed(2).replace('.',',')+' €', hr=d=>d.split('-').reverse().join('.')+'.';
 const esc=t=>String(t).replace(/[&<>"]/g,m=>'&#'+m.charCodeAt(0)+';');
 const plain=t=>t.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/đ/g,'d');
-let items=[],chain='',limit=50,saved=new Set();
-try{saved=new Set(JSON.parse(localStorage.popis||'[]'))}catch{}
-const key=i=>i.c+'|'+i.n;
+const CATS={'Sve':null,'Meso':/pile|svinj|june|salam|sunk|kobasic|hrenov|mljeveno|pancet/,'Mliječno':/mlijek|jogurt|\bsir\b|vrhnje|maslac|kefir/,
+'Piće':/\bsok|pivo|vino|\bvoda|kava|\bcaj|cola|napitak/,'Slatko':/cokolad|keks|bombon|napolitan|sladoled/,'Higijena':/sampon|sapun|pasta za zube|toalet|pelene|gel za tus|dezodor/,'Čišćenje':/deterd|omeksiv|sredstvo za|spuzv|vrec/};
+let D,chain='',cat=null,limit=50,open='',list={};
+try{list=JSON.parse(localStorage.popis2||'{}')}catch{}
+const key=i=>i.c+'|'+i.n, on=id=>$(id).ariaPressed==='true';
+const save=()=>{try{localStorage.popis2=JSON.stringify(list)}catch{}};
+function graph(h){
+  if(h.length<2)return'<small>Povijest cijene skuplja se od sljedećeg dana.</small>';
+  const v=h.map(x=>x[1]),lo=Math.min(...v),hi=Math.max(...v);
+  return`<svg width="160" height="40" viewBox="-2 -2 164 44"><polyline fill="none" stroke="currentColor" stroke-width="3" points="${v.map((p,n)=>n*160/(v.length-1)+','+(hi>lo?40-(p-lo)/(hi-lo)*40:20)).join(' ')}"/></svg><small>Od ${hr(h[0][0])}: od ${eur(lo)} do ${eur(hi)}</small>`;
+}
+function details(i){
+  const c=Object.entries(D.cmp[i.k]||{}).sort((a,b)=>a[1]-b[1]);
+  return`<div class="x">${c.length?c.map(([n,p],x)=>`<small>${x?'':'✅ '}${n.toUpperCase()}: ${eur(p)}</small>`).join(''):'<small>Nema istog barkoda u drugoj trgovini.</small>'}${graph(i.h)}</div>`;
+}
+function summary(){
+  const g={};let total=0;
+  for(const x of Object.values(list)){(g[x.c]??=[]).push(x);total+=x.s*x.m}
+  return{total,text:Object.entries(g).map(([c,a])=>c.toUpperCase()+' ('+eur(a.reduce((t,x)=>t+x.s*x.m,0))+')\n'+a.map(x=>`- ${x.m}× ${x.n}, ${eur(x.s)}`).join('\n')).join('\n\n')};
+}
 function draw(){
-  const words=plain($('q').value).split(/\s+/), only=$('mine').ariaPressed==='true', s=$('sort').value;
-  const found=items.filter(i=>(!chain||i.c===chain)&&(!only||saved.has(key(i)))&&words.every(w=>plain(i.n+' '+i.b).includes(w)))
-    .sort((a,b)=>s==='d'?b.d-a.d:a.s-b.s);
-  $('list').innerHTML=found.slice(0,limit).map(i=>`<li><span class="logo"><img src="logo/${i.c}.png" width="24" height="24" alt="" onerror="this.remove()"></span>
-<b>${eur(i.s)}</b><div>${esc(i.n)}<small>${i.c.toUpperCase()} ${esc(i.q)} ${i.o?'prije '+eur(i.o)+', −'+i.d+' %':'akcija'} (trgovina: ${i.st})</small></div><button data-k="${esc(key(i))}" aria-label="Spremi na popis">${saved.has(key(i))?'★':'☆'}</button></li>`).join('')||'<li>Nema rezultata. Promijenite pretragu ili trgovinu.</li>';
+  const words=plain($('q').value).split(/\s+/),mine=on('mine');
+  const src=mine?Object.entries(list).map(([k,x])=>D.items.find(i=>key(i)===k)||{...x,q:'',b:'',h:[],d:0,gone:1}):D.items;
+  const found=src.filter(i=>(!chain||i.c===chain)&&(!cat||cat.test(plain(i.n)))&&(!on('fresh')||i.new)&&words.every(w=>plain(i.n+' '+i.b).includes(w)))
+    .sort((a,b)=>mine?a.c.localeCompare(b.c):$('sort').value==='d'?b.d-a.d:a.s-b.s);
+  $('list').innerHTML=found.slice(0,limit).map(i=>{const k=esc(key(i)),x=list[key(i)];
+    return`<li><span class="logo"><img src="logo/${i.c}.png" alt="" onerror="this.remove()"></span><b>${eur(i.s)}</b><div class="t" data-o="${k}">${i.new?'<mark>NOVO</mark> ':''}${esc(i.n)}<small>${i.c.toUpperCase()} ${esc(i.q)} ${i.gone?'više nije na akciji':i.o?'prije '+eur(i.o)+', −'+i.d+' %':'akcija'}</small></div>${mine?`<button data-m="${k}" aria-label="Manje">−</button>${x.m}<button data-a="${k}" aria-label="Više">+</button>`:`<button data-a="${k}" aria-label="Dodaj na popis">${x?'✓ '+x.m:'+'}</button>`}${open===key(i)?details(i):''}</li>`}).join('')||'<li>Nema rezultata.</li>';
   $('more').hidden=found.length<=limit;
+  $('sum').hidden=!mine;
+  if(mine)$('sum').innerHTML=`<p>Ukupno: <strong>${eur(summary().total)}</strong></p><button id="share">Podijeli popis</button>`;
+}
+function toggles(box,entries,pick){
+  entries.forEach(([label,val],n)=>{const b=document.createElement('button');b.textContent=label;b.ariaPressed=!n;
+    b.onclick=()=>{pick(val);limit=50;for(const x of $(box).children)x.ariaPressed=x===b;draw()};$(box).append(b)});
 }
 $('q').oninput=$('sort').onchange=()=>{limit=50;draw()};
 $('more').onclick=()=>{limit+=50;draw()};
-$('mine').onclick=e=>{e.target.ariaPressed=e.target.ariaPressed!=='true';draw()};
-$('list').onclick=e=>{const k=e.target.dataset.k;if(!k)return;saved.delete(k)||saved.add(k);try{localStorage.popis=JSON.stringify([...saved])}catch{}draw()};
+for(const id of['mine','fresh'])$(id).onclick=()=>{$(id).ariaPressed=!on(id);draw()};
+$('list').onclick=e=>{const el=e.target.closest('[data-a],[data-m],[data-o]');if(!el)return;const{a,m,o}=el.dataset;
+  if(o!==undefined)open=open===o?'':o;
+  else if(a){const i=D.items.find(i=>key(i)===a);list[a]??={c:i.c,n:i.n,s:i.s,m:0};if(i)list[a].s=i.s;list[a].m++}
+  else if(--list[m].m<1)delete list[m];
+  save();draw()};
+$('sum').onclick=async e=>{if(e.target.id!=='share')return;const s=summary(),text=s.text+'\n\nUkupno: '+eur(s.total);
+  if(navigator.share)await navigator.share({text}).catch(()=>{});else open_(text)};
+const open_=t=>window.open('https://wa.me/?text='+encodeURIComponent(t));
 fetch('data.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{
-  items=d.items;$('when').textContent='Cjenici od '+d.date.split('-').reverse().join('.')+'. Ažurirano '+(d.updated||'?'); 
-  for(const c of ['',...Object.keys(d.chains)]){const b=document.createElement('button');b.textContent=c?c.toUpperCase():'Sve';b.ariaPressed=!c;
-    b.onclick=()=>{chain=c;limit=50;for(const x of $('chips').children)x.ariaPressed=x===b;draw()};$('chips').append(b)}
+  D=d;D.cmp??={};for(const i of D.items)i.h??=[];
+  try{for(const k of JSON.parse(localStorage.popis||'[]')){const i=D.items.find(i=>key(i)===k);if(i)list[k]??={c:i.c,n:i.n,s:i.s,m:1}}localStorage.removeItem('popis')}catch{}
+  save();
+  $('when').textContent='Cjenici od '+hr(d.date)+' Ažurirano '+(d.updated||'?');
+  toggles('chips',[['Sve',''],...Object.keys(d.chains).map(c=>[c.toUpperCase(),c])],v=>chain=v);
+  toggles('cats',Object.entries(CATS),v=>cat=v);
   draw();
-}).catch(()=>$('when').textContent='Podaci nisu učitani. Prvo pokrenite ažuriranje (vidi upute).');
+}).catch(()=>$('when').textContent='Podaci nisu učitani. Pokrenite ažuriranje u Actions.');
 </script></html>
