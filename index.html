@@ -1,23 +1,33 @@
 <!doctype html><html lang="hr"><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#14573f"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Akcije Osijek</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#eef2f4,#0f1b22);--card:light-dark(#fff,#182a34);--ink:light-dark(#10232e,#e8f0f3)}
-body{margin:0 auto;max-width:760px;padding:14px;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,sans-serif}
-h1{margin:0;font-size:2.2rem}
-input,select,button{font:inherit;color:inherit;background:var(--card);border:1px solid #8886;border-radius:8px;padding:8px 10px}
-#q{width:100%;box-sizing:border-box;margin:10px 0}
-nav{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}[aria-pressed=true]{background:#ffd23f;color:#10232e}
-ul{list-style:none;padding:0}li{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--card);padding:10px;margin:6px 0;border-radius:8px}
-.logo{flex:0 0 28px;height:28px}.logo img{width:28px;height:28px;object-fit:contain}
-b{flex:0 0 5.2em;text-align:right;font-size:1.15rem}
-.t{flex:1;min-width:0;overflow-wrap:anywhere;cursor:pointer}small{display:block;opacity:.75}
-.x{flex-basis:100%}mark{background:#ffd23f;border-radius:4px;padding:0 5px}svg{display:block;color:#d8572a}
+:root{color-scheme:light dark;--bg:light-dark(#f5f4f0,#101412);--card:light-dark(#fff,#1a201d);--ink:light-dark(#1b221f,#eceeea);--line:light-dark(#e4e2da,#2d3531);--acc:light-dark(#14573f,#8fd5b4);--on:light-dark(#fff,#0d2118)}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:760px;padding:20px 14px 40px;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+h1{margin:0;font:600 2.1rem/1.1 Georgia,serif;letter-spacing:-.02em;color:var(--acc)}
+#when{margin-top:4px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+input,select,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#q{width:100%;margin:14px 0 6px;padding:13px 18px;border-radius:14px;cursor:text}
+nav{display:flex;gap:8px;margin:8px 0;overflow-x:auto;padding:2px;scrollbar-width:thin}nav>*{flex:none}
+[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
+ul{list-style:none;padding:0}
+li{display:flex;flex-wrap:wrap;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:8px 0}
+.logo{flex:0 0 32px;height:32px}.logo img{width:32px;height:32px;object-fit:contain;border-radius:8px}
+b{flex:0 0 5em;text-align:right;font-size:1.2rem;font-variant-numeric:tabular-nums;color:var(--acc)}
+.t{flex:1;min-width:0;overflow-wrap:anywhere;cursor:pointer;font-weight:500}
+small{display:block;opacity:.68;font-size:.82rem;font-weight:400}
+li button{min-width:40px;padding:7px 10px}
+.x{flex-basis:100%;border-top:1px solid var(--line);padding-top:8px}
+mark{background:#f2c14e;color:#1b221f;border-radius:6px;padding:1px 6px;font-size:.7rem;font-weight:700}
+svg{display:block;margin:8px 0;color:var(--acc)}
+#more{display:block;margin:12px auto}a{color:var(--acc)}
 </style>
 <h1>Akcije Osijek</h1><small id="when">Učitavam…</small>
 <input id="q" type="search" placeholder="Traži, npr. kava" aria-label="Traži proizvod">
 <nav id="chips"></nav><nav id="cats"></nav>
-<nav><select id="sort" aria-label="Poredak"><option value="d">Najveći popust</option><option value="s">Najniža cijena</option></select>
+<nav><select id="sort" aria-label="Poredak"><option value="s">Najniža cijena</option><option value="d">Najveći popust</option></select>
 <button id="fresh" aria-pressed="false">Novo danas</button><button id="mine" aria-pressed="false">Moj popis</button></nav>
 <div id="sum" hidden></div><ul id="list"></ul><button id="more">Prikaži još</button>
 <small>Izvor: cjenici trgovaca, obrada <a href="https://cijene.dev">cijene.dev</a>. Cijenu provjerite u trgovini.</small>
