@@ -23,6 +23,7 @@ li button{min-width:40px;padding:7px 10px}
 mark{background:#f2c14e;color:#1b221f;border-radius:6px;padding:1px 6px;font-size:.7rem;font-weight:700}
 svg{display:block;margin:8px 0;color:var(--acc)}
 #more{display:block;margin:12px auto}a{color:var(--acc)}
+.pic img{display:block;max-width:100%;max-height:260px;margin:0 auto 6px;border-radius:12px;background:#fff}
 </style>
 <h1>Akcije Osijek</h1><small id="when">Učitavam…</small>
 <input id="q" type="search" placeholder="Traži, npr. kava" aria-label="Traži proizvod">
@@ -48,7 +49,20 @@ function graph(h){
 }
 function details(i){
   const c=Object.entries(D.cmp[i.k]||{}).sort((a,b)=>a[1]-b[1]);
-  return`<div class="x">${c.length?c.map(([n,p],x)=>`<small>${x?'':'✅ '}${n.toUpperCase()}: ${eur(p)}</small>`).join(''):'<small>Nema istog barkoda u drugoj trgovini.</small>'}${graph(i.h)}</div>`;
+  return`<div class="x"><div class="pic" data-code="${esc(i.k||'')}"><small>Tražim sliku…</small></div>${c.length?c.map(([n,p],x)=>`<small>${x?'':'✅ '}${n.toUpperCase()}: ${eur(p)}</small>`).join(''):'<small>Nema istog barkoda u drugoj trgovini.</small>'}${graph(i.h)}</div>`;
+}
+const pics={};
+async function findPic(code){
+  if(!/^\d{8,14}$/.test(code))return'';
+  for(const s of['food','beauty','products'])try{
+    const r=await fetch(`https://world.open${s}facts.org/api/v2/product/${code}.json?fields=image_front_url`);
+    const u=(await r.json()).product?.image_front_url;if(u)return u}catch{}
+  return'';
+}
+async function showPic(){
+  const el=document.querySelector('.pic');if(!el)return;
+  const u=await(pics[el.dataset.code]??=findPic(el.dataset.code));
+  el.innerHTML=u?`<img src="${esc(u)}" alt="Slika artikla"><small>Slika: Open Food Facts i srodne baze (CC BY-SA)</small>`:'<small>Za ovaj artikl nema slike.</small>';
 }
 function summary(){
   const g={};let total=0;
@@ -63,6 +77,7 @@ function draw(){
   $('list').innerHTML=found.slice(0,limit).map(i=>{const k=esc(key(i)),x=list[key(i)];
     return`<li><span class="logo"><img src="logo/${i.c}.png" alt="" onerror="this.remove()"></span><b>${eur(i.s)}</b><div class="t" data-o="${k}">${i.new?'<mark>NOVO</mark> ':''}${esc(i.n)}<small>${i.c.toUpperCase()} ${esc(i.q)} ${i.gone?'više nije na akciji':i.o?'prije '+eur(i.o)+', −'+i.d+' %':'akcija'}</small></div>${mine?`<button data-m="${k}" aria-label="Manje">−</button>${x.m}<button data-a="${k}" aria-label="Više">+</button>`:`<button data-a="${k}" aria-label="Dodaj na popis">${x?'✓ '+x.m:'+'}</button>`}${open===key(i)?details(i):''}</li>`}).join('')||'<li>Nema rezultata.</li>';
   $('more').hidden=found.length<=limit;
+  showPic();
   $('sum').hidden=!mine;
   if(mine)$('sum').innerHTML=`<p>Ukupno: <strong>${eur(summary().total)}</strong></p><button id="share">Podijeli popis</button>`;
 }
